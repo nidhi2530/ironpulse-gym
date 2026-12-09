@@ -1,14 +1,11 @@
-# IronPulse Gym
+# 🏋️ Gym Management System
 
-A frontend-only gym management website: public pages (Home, Plans, Trainers, Programs, Nutrition, Schedule, Events, Find Your Plan quiz) plus dashboards for Member, Trainer, Dietitian and Admin roles.
+A little code, a lot of reps. 💻
 
-All data is mock data inside `index.html`, shaped like the tables in the MySQL schema (members, trainers, membership_plan, equipment, payments, attendance and so on). There is no backend.
+A web-based gym management project built to bring fitness and technology together.
 
-## Run locally
-Open `index.html` in a browser, or use the Live Server extension in VS Code (right click the file, then "Open with Live Server").
+🔗 **Live Demo:** [Check it out](https://nidhi2530.github.io/ironpulse-gym/)
 
-## Demo logins
-Click "Join now", then pick a role (Member, Trainer, Dietitian or Admin). No password is needed.
+---
 
-## Live site
-Add your deployed link here.
+`Built with 💪 and code.`
