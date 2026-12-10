@@ -177,6 +177,36 @@ input:focus,select:focus{border-color:var(--mi);box-shadow:0 0 0 3px color-mix(i
 @media(max-width:620px){.motivation-ticker{height:34px}.ticker-group{gap:30px;padding:0 16px}.ticker-item{gap:18px;font-size:9px;letter-spacing:.08em}}
 @media(prefers-reduced-motion:reduce){.ticker-track{animation:none}.motivation-ticker{overflow-x:auto;scrollbar-width:none}.motivation-ticker::-webkit-scrollbar{display:none}.ticker-group[aria-hidden="true"]{display:none}}
 
+/* Membership offers: make the value and the next step easy to spot. */
+.membership-card,.membership-card-loading{position:relative;isolation:isolate;overflow:hidden;width:100%;height:360px;min-height:360px;padding:0;border:1px solid rgba(255,154,10,.3);border-radius:20px;background:linear-gradient(145deg,#211911,#151515 70%);transition:transform .28s cubic-bezier(.2,.8,.2,1),border-color .28s ease,box-shadow .28s ease}
+.membership-card:hover{transform:translateY(-5px);border-color:rgba(255,154,10,.78);box-shadow:0 22px 55px rgba(244,75,16,.18)}
+.membership-card-content{position:relative;z-index:1;display:flex;height:100%;flex-direction:column;padding:24px;color:var(--tx)}
+.membership-card-loading{display:block}
+.membership-card-top{width:100%;min-height:76px;display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.membership-badge{position:absolute;z-index:2;top:0;right:16px;width:108px;min-height:82px;padding:19px 10px 20px;display:flex;align-items:center;justify-content:center;text-align:center;clip-path:polygon(0 0,100% 0,100% 82%,50% 100%,0 82%);background:radial-gradient(circle at 50% 9px,#35180c 0 2px,transparent 2.8px),linear-gradient(155deg,#ffc247,#ff572b);color:#170b04;font:800 9px/1.35 "Manrope",Arial,sans-serif;letter-spacing:.015em;white-space:normal;text-wrap:balance;text-shadow:0 1px 0 rgba(255,255,255,.28);box-shadow:0 7px 20px rgba(255,111,24,.32)}
+.membership-card h3,.membership-card-loading h3{margin:9px 0 8px;font-size:clamp(27px,2.5vw,34px);text-transform:uppercase}
+.membership-price{font-size:clamp(34px,3vw,43px);font-weight:800;line-height:1.12;letter-spacing:-.04em;color:var(--tx);font-variant-numeric:tabular-nums}
+.membership-price small{margin-left:5px;color:var(--mu);font-size:14px;font-weight:600;letter-spacing:0}
+.membership-saving{display:flex;align-items:center;gap:9px;min-height:29px;margin-top:5px;font-size:13px;color:var(--mu)}
+.membership-saving s{opacity:.78}.membership-saving span{color:#ffad32;font-weight:800}.membership-saving-empty{font-size:11px;letter-spacing:.04em}
+.membership-description{min-height:44px;margin:18px 0 20px;font-size:13px;line-height:1.65}
+.membership-choose{margin-top:auto;display:inline-flex;align-items:center;gap:16px;padding:11px 17px!important;transition:transform .2s ease,box-shadow .2s ease}
+.membership-choose span{font-size:17px;transition:transform .2s ease}.membership-choose:hover{transform:translateY(-2px);box-shadow:0 8px 22px rgba(255,154,10,.25)}.membership-choose:hover span{transform:translate(3px,-2px)}
+.membership-card.is-featured,.membership-card-loading.is-featured{border-color:#ff9a0a;background:radial-gradient(ellipse at 90% 0%,rgba(255,154,10,.2),transparent 42%),linear-gradient(145deg,#2a160c,#151515 70%);box-shadow:0 12px 38px rgba(244,75,16,.18)}
+.membership-card.is-featured::after{content:"";position:absolute;inset:0;border:1px solid rgba(255,154,10,.48);border-radius:inherit;pointer-events:none;animation:membership-border-pulse 3.6s ease-in-out infinite}
+.membership-card.is-featured .membership-price{color:#ffb13b;text-shadow:0 0 26px rgba(255,154,10,.2)}
+.membership-card.is-featured .membership-badge{animation:membership-badge-pulse 2.8s ease-in-out infinite}
+.membership-calculator{padding:clamp(22px,3vw,34px);border-color:color-mix(in srgb,var(--mi) 38%,var(--ln));background:radial-gradient(ellipse at 100% 0%,rgba(255,154,10,.12),transparent 45%),var(--sf)}
+.membership-calculator .membership-plan-select{display:block;margin:0 0 12px;color:var(--mu);font-size:13px}
+.membership-calc-row{min-height:43px;border-top:1px solid var(--ln);font-size:14px}.membership-calc-row b{font-variant-numeric:tabular-nums}
+.membership-calc-row .membership-discount{color:#ffad32}
+.membership-calc-total{margin-top:4px;padding-top:14px;border-top:1px solid color-mix(in srgb,var(--mi) 50%,var(--ln));color:var(--tx);font-size:17px;font-weight:800}
+.membership-calc-total b{color:#ffad32;font-size:clamp(24px,3vw,34px);font-variant-numeric:tabular-nums}
+@keyframes membership-border-pulse{0%,100%{opacity:.38}50%{opacity:1}}
+@keyframes membership-badge-pulse{0%,100%{box-shadow:0 5px 18px rgba(255,111,24,.2)}50%{box-shadow:0 5px 25px rgba(255,111,24,.55)}}
+@media(max-width:620px){.membership-card,.membership-card-loading{height:340px;min-height:340px}.membership-card-content{padding:20px}.membership-card-loading{padding:0}.membership-card-top{min-height:70px}.membership-badge{right:14px;width:100px;min-height:76px;padding:18px 8px 19px;font-size:8.5px}.membership-card h3,.membership-card-loading h3{font-size:29px}.membership-price{font-size:36px}}
+@media(prefers-reduced-motion:reduce){.membership-card,.membership-card::before,.membership-card.is-featured::after,.membership-card.is-featured .membership-badge,.membership-choose,.membership-choose span{animation:none!important;transition:none!important}.membership-card:hover,.membership-choose:hover{transform:none}}
+
 /* Workout and yoga day cards with original code-native athlete illustrations. */
 .training-programs-page{padding-bottom:48px}
 .programs-intro.w{padding-top:clamp(56px,8vw,100px);padding-bottom:clamp(42px,6vw,76px);background:radial-gradient(ellipse at 82% 25%,rgba(244,41,9,.13),transparent 35%)}

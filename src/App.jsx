@@ -1,11 +1,50 @@
-import React, { Component, useCallback, useEffect, useState } from 'react';
-import parse from 'html-react-parser';
+import React, { Component, lazy, Suspense, useCallback, useEffect, useState } from 'react';
+import parse, { domToReact } from 'html-react-parser';
 import DOMPurify from 'dompurify';
 import CircularCarousel from './components/CircularCarousel.jsx';
+import { homePage } from './home.js';
+import { motivationTickerMarkup } from './motivationTicker.js';
+
+const ReflectiveCard = lazy(() => import('./components/ReflectiveCard.jsx'));
+
+const instantImages = Object.fromEntries([1, 2, 3, 4, 7, 11, 12, 13].map((id) => [id, `/images/ironpulse-${id}.jpg`]));
+const instantPlans = [
+  ['Basic', 1, 1500, 0, 'Gym floor, locker, free assessment'],
+  ['Standard', 3, 4000, 5, 'Floor, group classes, locker'],
+  ['Premium', 6, 7500, 10, 'All classes, diet plan, 2 PT a month'],
+];
+const instantLanding = `${motivationTickerMarkup()}<header class="p"><div class="bar"><a href="#home" class="lg dp">Iron<i>/</i>Pulse</a><nav class="n"><a href="#plans">Plans</a><a href="#trainers">Trainers</a><a href="#programs">Programs</a><a href="#nutrition">Nutrition</a><a href="#schedule">Schedule</a></nav><a class="ch" href="#login">Log in</a><a class="b s" href="#signup">Sign up</a></div></header><main>${homePage({ plans: instantPlans, images: instantImages })}</main><footer>© 2026 IronPulse · 12 Fitness Avenue, Panvel · Mon to Sat, 5:30 AM to 10:30 PM</footer>`;
 
 function parseAppView(markup, runtime) {
   return parse(DOMPurify.sanitize(markup), {
     replace(node) {
+      if (node.attribs?.class?.split(/\s+/).includes('membership-reflective-root')) {
+        const children = domToReact(node.children);
+        const featured = node.attribs['data-featured'] === 'true';
+        const theme = document.documentElement.dataset.theme === 'light' ? 'light' : 'dark';
+        return (
+          <Suspense fallback={<div className={`membership-card-loading${featured ? ' is-featured' : ''}`}>{children}</div>}>
+            <ReflectiveCard
+              key={`membership-card-${node.attribs['data-plan-index']}`}
+              className={`membership-card${featured ? ' is-featured' : ''}`}
+              theme={theme}
+              width="100%"
+              height={360}
+              radius={20}
+              metalness={0.78}
+              roughness={0.48}
+              blurStrength={5}
+              grayscale={0.86}
+              warp={0.18}
+              shine={0.78}
+              glare={0.38}
+              tiltStrength={6}
+            >
+              {children}
+            </ReflectiveCard>
+          </Suspense>
+        );
+      }
       if (node.attribs?.id !== 'trainer-carousel-root') return undefined;
       let items = [];
       try {
@@ -76,7 +115,7 @@ class AppErrorBoundary extends Component {
 }
 
 export default function App() {
-  const [view, setView] = useState('');
+  const [view, setView] = useState(instantLanding);
   const [modal, setModal] = useState('');
   const [notice, setNotice] = useState('');
   const [runtime, setRuntime] = useState(null);
