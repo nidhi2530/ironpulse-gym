@@ -221,3 +221,7 @@ input:focus,select:focus{border-color:var(--mi);box-shadow:0 0 0 3px color-mix(i
 @media(prefers-reduced-motion:reduce){.program-day-card,.program-day-illustration{transition:none!important}}
 .trainer-carousel-root{position:relative;width:100%;height:100%}.trainer-carousel-fallback{position:absolute;inset:0;display:grid;place-items:center;color:var(--mu);font-size:13px}.trainer-carousel-hint{color:var(--mu);font-size:11px;letter-spacing:.03em}
 .role-welcome-badge span,.role-welcome-badge small,.role-session-state,.member-session small,.member-burn small,.member-burn-badge,.member-trend,.step-day span,.trainer-orbit-label,.trainer-facts span,.trainer-tags span,.trainer-footnote,.trainer-footnote>span:last-child{font-size:12px}.attendance-note,.attendance-date{font-size:13px}.attendance-table{font-size:14px}.attendance-table th{font-size:11px}.member-session b{font-size:14px}.member-progress,.member-metrics>div{font-size:13px}
+.home-plan-tilted{height:260px}
+.home-plan-tilted .tilted-card__body{width:100%!important;height:100%!important}
+.home-plan-card{width:100%;height:100%;box-sizing:border-box}
+

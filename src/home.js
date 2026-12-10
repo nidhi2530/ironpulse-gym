@@ -5,7 +5,7 @@ export function homePage({ plans = [], images = {} } = {}) {
   const programCards = ['Build confidence and find your rhythm.','Learn new lifts and build strength.','Push further with focused coaching.'];
   const programImages = [4, 3, 1];
   const galleryImages = [7, 11, 12, 13];
-  const planCards = plans.slice(1, 4).map((plan) => `<article class="c h home-plan-card"><div class="lb">${plan[1]} month${plan[1] > 1 ? 's' : ''}</div><h3 class="dp">${plan[0]}</h3><div class="home-plan-price">₹${Number(plan[2]).toLocaleString('en-IN')}</div><p class="mu">${plan[4]}</p><a class="b s" href="#signup">Choose this plan <span aria-hidden="true">→</span></a></article>`).join('');
+  const planCards = plans.slice(1, 4).map((plan, index) => `<article class="c h home-plan-card" data-plan-index="${index}"><div class="lb">${plan[1]} month${plan[1] > 1 ? 's' : ''}</div><h3 class="dp">${plan[0]}</h3><div class="home-plan-price">₹${Number(plan[2]).toLocaleString('en-IN')}</div><p class="mu">${plan[4]}</p><a class="b s" href="#signup">Choose this plan <span aria-hidden="true">→</span></a></article>`).join('');
 
   return `<section class="hero hero-live">
     <div class="hero-media" aria-hidden="true"><img class="hero-rope-photo" src="/images/battle-rope.jpg" alt=""><span class="hero-shade"></span></div>

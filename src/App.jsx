@@ -1,11 +1,10 @@
-import React, { Component, lazy, Suspense, useCallback, useEffect, useState } from 'react';
+import React, { Component, useCallback, useEffect, useState } from 'react';
 import parse, { domToReact } from 'html-react-parser';
 import DOMPurify from 'dompurify';
 import CircularCarousel from './components/CircularCarousel.jsx';
+import TiltedCard from './components/TiltedCard.jsx';
 import { homePage } from './home.js';
 import { motivationTickerMarkup } from './motivationTicker.js';
-
-const ReflectiveCard = lazy(() => import('./components/ReflectiveCard.jsx'));
 
 const instantImages = Object.fromEntries([1, 2, 3, 4, 7, 11, 12, 13].map((id) => [id, `/images/ironpulse-${id}.jpg`]));
 const instantPlans = [
@@ -21,28 +20,52 @@ function parseAppView(markup, runtime) {
       if (node.attribs?.class?.split(/\s+/).includes('membership-reflective-root')) {
         const children = domToReact(node.children);
         const featured = node.attribs['data-featured'] === 'true';
-        const theme = document.documentElement.dataset.theme === 'light' ? 'light' : 'dark';
         return (
-          <Suspense fallback={<div className={`membership-card-loading${featured ? ' is-featured' : ''}`}>{children}</div>}>
-            <ReflectiveCard
+          <TiltedCard
               key={`membership-card-${node.attribs['data-plan-index']}`}
               className={`membership-card${featured ? ' is-featured' : ''}`}
-              theme={theme}
-              width="100%"
-              height={360}
+              containerWidth="100%"
+              containerHeight="360px"
+              imageWidth="100%"
+              imageHeight="100%"
               radius={20}
-              metalness={0.78}
-              roughness={0.48}
-              blurStrength={5}
-              grayscale={0.86}
-              warp={0.18}
-              shine={0.78}
-              glare={0.38}
-              tiltStrength={6}
+              rotateAmplitude={8}
+              scaleOnHover={1.025}
+              glare={0.16}
+              shadow={0.22}
+              parallax={0.15}
+              gyroscope={false}
+              introDelay={Number(node.attribs['data-plan-index'] || 0) * 90}
+              captionText=""
+              showTooltip={false}
             >
               {children}
-            </ReflectiveCard>
-          </Suspense>
+          </TiltedCard>
+        );
+      }
+      if (node.attribs?.class?.split(/\s+/).includes('home-plan-card')) {
+        const children = domToReact(node.children);
+        const index = Number(node.attribs['data-plan-index']) || 0;
+        return (
+          <TiltedCard
+              key={`home-plan-card-${index}`}
+              className="home-plan-tilted"
+              containerWidth="100%"
+              containerHeight="260px"
+              imageWidth="100%"
+              imageHeight="100%"
+              radius={20}
+              rotateAmplitude={8}
+              scaleOnHover={1.025}
+              glare={0.16}
+              shadow={0.22}
+              parallax={0.15}
+              gyroscope={false}
+              introDelay={index * 90}
+              showTooltip={false}
+            >
+              <article className="c h home-plan-card">{children}</article>
+          </TiltedCard>
         );
       }
       if (node.attribs?.id !== 'trainer-carousel-root') return undefined;
@@ -91,6 +114,10 @@ function parseAppView(markup, runtime) {
 
 class AppErrorBoundary extends Component {
   state = { failed: false };
+
+  componentDidCatch(error, info) {
+    console.error('IronPulse page render failed:', error, info);
+  }
 
   static getDerivedStateFromError() {
     return { failed: true };
