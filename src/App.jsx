@@ -14,7 +14,7 @@ const instantPlans = [
 ];
 const instantLanding = `${motivationTickerMarkup()}<header class="p"><div class="bar"><a href="#home" class="lg dp">Iron<i>/</i>Pulse</a><nav class="n"><a href="#plans">Plans</a><a href="#trainers">Trainers</a><a href="#programs">Programs</a><a href="#nutrition">Nutrition</a><a href="#schedule">Schedule</a></nav><a class="ch" href="#login">Log in</a><a class="b s" href="#signup">Sign up</a></div></header><main>${homePage({ plans: instantPlans, images: instantImages })}</main><footer>© 2026 IronPulse · 12 Fitness Avenue, Panvel · Mon to Sat, 5:30 AM to 10:30 PM</footer>`;
 
-function parseAppView(markup, runtime) {
+function parseAppView(markup) {
   return parse(DOMPurify.sanitize(markup), {
     replace(node) {
       if (node.attribs?.class?.split(/\s+/).includes('membership-reflective-root')) {
@@ -75,41 +75,94 @@ function parseAppView(markup, runtime) {
       } catch {
         return <p className="mu">Trainer portraits could not be loaded.</p>;
       }
-
-      const selectTrainer = (index) => runtime?.dispatch('click', {
-        target: {
-          closest: (selector) => selector === '[data-a]' ? { dataset: { a: `tr:${index}` } } : null,
-        },
-      });
-
       return (
-        <CircularCarousel
+        <TrainerCarouselView
           key="ironpulse-trainer-carousel"
           items={items}
           initialIndex={Number(node.attribs['data-initial-index']) || 0}
-          preset="cylinder"
-          intro="rise"
-          cardWidth={208}
-          aspectRatio={0.8}
-          gap={18}
-          autoplay="drift"
-          speed={8}
-          pauseOnHover
-          focusOnClick
-          parallax={0.18}
-          stretch={0.2}
-          depthFade={0.64}
-          fadeColor="var(--sf)"
-          cornerRadius={18}
-          captions
-          ariaLabel="IronPulse trainer profiles"
-          className="trainer-react-carousel"
-          style={{ width: '100%', height: '100%' }}
-          onChange={selectTrainer}
         />
       );
     },
   });
+}
+
+function TrainerCarouselView({ items, initialIndex }) {
+  const [paused, setPaused] = useState(false);
+  const [selectedIndex, setSelectedIndex] = useState(null);
+  const selectedTrainer = selectedIndex === null ? null : items[selectedIndex];
+  const closeProfile = () => {
+    setSelectedIndex(null);
+    setPaused(false);
+  };
+
+  useEffect(() => {
+    if (!selectedTrainer) return undefined;
+    const onKeyDown = (event) => {
+      if (event.key === 'Escape') closeProfile();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [selectedTrainer]);
+
+  const renderCard = (trainer) => (
+    <div className="trainer-card-preview">
+      <span>{trainer.title}</span>
+      <small>{trainer.subtitle}</small>
+      <i>View profile</i>
+    </div>
+  );
+
+  return (
+    <div className="trainer-carousel-shell">
+      <CircularCarousel
+        items={items}
+        initialIndex={initialIndex}
+        preset="cylinder"
+        intro="rise"
+        cardWidth={300}
+        aspectRatio={0.74}
+        gap={18}
+        autoplay="drift"
+        paused={paused}
+        speed={7}
+        pauseOnHover
+        focusOnClick
+        parallax={0.14}
+        stretch={0.18}
+        depthFade={0.42}
+        fadeColor="var(--sf)"
+        cornerRadius={18}
+        ariaLabel="Trainer profile carousel. Click a coach to pause and view details."
+        className="trainer-react-carousel"
+        renderCard={renderCard}
+        style={{ width: '100%', height: '100%' }}
+        onItemClick={(_, index) => { setSelectedIndex(index); setPaused(true); }}
+      />
+      {selectedTrainer && (
+        <div className="trainer-profile-backdrop" onClick={(event) => { if (event.target === event.currentTarget) closeProfile(); }}>
+          <article className="trainer-profile-popout" role="dialog" aria-modal="true" aria-labelledby="trainer-popout-name">
+            <div className="trainer-profile-popout-photo">
+              <img src={selectedTrainer.src} alt={selectedTrainer.alt} />
+              <span>IRONPULSE COACH · {String(selectedIndex + 1).padStart(2, '0')} / {String(items.length).padStart(2, '0')}</span>
+            </div>
+            <div className="trainer-profile-popout-content">
+              <button className="trainer-profile-close" type="button" aria-label="Close trainer profile" onClick={closeProfile}>×</button>
+              <div className="lb">Meet your coach</div>
+              <h2 className="dp" id="trainer-popout-name">{selectedTrainer.title}</h2>
+              <div className="trainer-popout-specialty">{selectedTrainer.subtitle}</div>
+              <p>{selectedTrainer.summary}</p>
+              <div className="trainer-popout-stats"><div><b>{selectedTrainer.classes}</b><span>classes this week</span></div><div><b>1:1</b><span>personal coaching</span></div></div>
+              <div className="trainer-popout-tags"><span>{selectedTrainer.subtitle.split(' & ')[0]}</span><span>Goal focused</span><span>All levels</span></div>
+              <div className="trainer-popout-actions">
+                <button className="b" data-a={`book:${selectedTrainer.title}`}>{selectedTrainer.booked ? 'Session booked' : 'Book a session'}</button>
+                <button className="ch" type="button" onClick={closeProfile}>Resume carousel</button>
+              </div>
+            </div>
+          </article>
+        </div>
+      )}
+    </div>
+  );
 }
 
 class AppErrorBoundary extends Component {
@@ -175,7 +228,7 @@ export default function App() {
         <div id="app">
           {startupError ? (
             <main className="w"><section className="c" role="alert"><div className="lb">STARTUP ERROR</div><h1 className="dp">IronPulse could not start.</h1><p className="mu">{String(startupError.message || 'Refresh this page and try again.')}</p><button className="b" onClick={() => window.location.reload()}>Try again</button></section></main>
-          ) : view ? parseAppView(view, runtime) : (
+          ) : view ? parseAppView(view) : (
             <main className="w startup-loading" role="status" aria-live="polite"><div className="lb">IRONPULSE</div><h1 className="dp">Loading your gym experience</h1><p className="mu">Connecting your training space…</p></main>
           )}
         </div>

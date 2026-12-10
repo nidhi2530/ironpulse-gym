@@ -66,6 +66,13 @@
   transform-style: preserve-3d;
 }
 
+.circular-carousel__card-content {
+  position: absolute;
+  z-index: 8;
+  transform: translateZ(3px);
+  pointer-events: auto;
+}
+
 .circular-carousel__camera {
   position: relative;
 }

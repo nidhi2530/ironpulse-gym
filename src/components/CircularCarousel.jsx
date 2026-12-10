@@ -130,6 +130,7 @@ const CircularCarousel = ({
   tilt,
   perspective,
   autoplay = 'drift',
+  paused = false,
   speed = 14,
   interval = 3,
   direction = 'left',
@@ -145,6 +146,7 @@ const CircularCarousel = ({
   innerShade = 0.6,
   cornerRadius = 12,
   captions = false,
+  renderCard,
   onChange,
   onItemClick,
   ariaLabel = 'Image carousel',
@@ -246,6 +248,7 @@ const CircularCarousel = ({
     cardH,
     intro: reduced ? 'none' : intro in INTRO_LENGTH ? intro : 'rise',
     autoplay: reduced ? 'off' : autoplay,
+    paused,
     speed,
     interval: Math.max(0.5, interval),
     draggable,
@@ -270,7 +273,7 @@ const CircularCarousel = ({
   useEffect(() => {
     stateRef.current.dir = directionSign;
     wakeRef.current();
-  }, [directionSign]);
+  }, [directionSign, paused]);
 
   const incomingRef = useRef(incoming);
   incomingRef.current = incoming;
@@ -432,8 +435,8 @@ const CircularCarousel = ({
         }
       }
 
-      const paused = (s.pauseOnHover && state.hover) || state.drag || now < state.holdUntil;
-      const cruise = s.autoplay === 'drift' && !paused && !state.intro ? s.speed * state.dir : 0;
+      const isPaused = s.paused || (s.pauseOnHover && state.hover) || state.drag || now < state.holdUntil;
+      const cruise = s.autoplay === 'drift' && !isPaused && !state.intro ? s.speed * state.dir : 0;
       let busy = Boolean(state.intro) || state.drag;
 
       if (state.drag || state.intro) {
@@ -464,7 +467,7 @@ const CircularCarousel = ({
         busy = busy || cruise !== 0 || Math.abs(state.velocity) > 0.01 || state.target !== null;
       }
 
-      if (s.autoplay === 'step' && !paused && !state.intro && state.introDone) {
+      if (s.autoplay === 'step' && !isPaused && !state.intro && state.introDone) {
         if (!state.stepAt) state.stepAt = now + s.interval * 1000;
         if (now >= state.stepAt) {
           state.target = (state.target ?? nearest(state.angle)) + s.step * state.dir;
@@ -754,6 +757,7 @@ const CircularCarousel = ({
       state.suppressClick = false;
       return;
     }
+    if (event.target.closest?.('[data-carousel-action]')) return;
     const card = event.target.closest?.('[data-cc-index]');
     if (!card) return;
     const index = Number(card.getAttribute('data-cc-index'));
@@ -880,6 +884,14 @@ const CircularCarousel = ({
                 >
                   {tiles.map(tile => renderTile(item, tile, false, index))}
                   {layout.backfaces && tiles.map(tile => renderTile(item, tile, true, index))}
+                  {renderCard && (
+                    <div
+                      className="circular-carousel__card-content"
+                      style={{ width: cardW, height: cardH, left: -cardW / 2, top: -cardH / 2 }}
+                    >
+                      {renderCard(item, index, { active: index === active })}
+                    </div>
+                  )}
                 </div>
               ))}
             </div>
