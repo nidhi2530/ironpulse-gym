@@ -1,4 +1,5 @@
-import React, { Component, useCallback, useEffect, useState } from 'react';
+import React, { Component, useCallback, useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import parse, { domToReact } from 'html-react-parser';
 import DOMPurify from 'dompurify';
 import CircularCarousel from './components/CircularCarousel.jsx';
@@ -17,6 +18,7 @@ const instantLanding = `${motivationTickerMarkup()}<header class="p"><div class=
 function parseAppView(markup) {
   return parse(DOMPurify.sanitize(markup), {
     replace(node) {
+      if (node.attribs?.id === 'landing-intro-root') return <LandingIntro key="ironpulse-landing-intro" />;
       if (node.attribs?.class?.split(/\s+/).includes('membership-reflective-root')) {
         const children = domToReact(node.children);
         const featured = node.attribs['data-featured'] === 'true';
@@ -86,6 +88,50 @@ function parseAppView(markup) {
   });
 }
 
+function LandingIntro() {
+  const [visible, setVisible] = useState(true);
+  const [leaving, setLeaving] = useState(false);
+  const [videoError, setVideoError] = useState(false);
+  const timeoutRef = useRef(null);
+
+  useEffect(() => () => {
+    clearTimeout(timeoutRef.current);
+  }, []);
+
+  const enterSite = () => {
+    if (leaving) return;
+    setLeaving(true);
+    timeoutRef.current = setTimeout(() => {
+      setVisible(false);
+    }, 1000);
+  };
+
+  const stopAtIntroLength = (event) => {
+    if (event.currentTarget.currentTime >= 5.5) {
+      event.currentTarget.pause();
+      enterSite();
+    }
+  };
+
+  if (!visible) return null;
+  return (
+    <section className={`landing-intro${leaving ? ' is-flipping' : ''}`} aria-label="IronPulse introduction">
+      <video className="landing-intro-video" autoPlay muted playsInline preload="auto" onTimeUpdate={stopAtIntroLength} onEnded={enterSite} onError={() => setVideoError(true)}>
+        <source src="/videos/ironpulse-intro.mp4" type="video/mp4" />
+      </video>
+      <div className="landing-intro-shade" />
+      <a className="landing-intro-brand dp" href="#home" aria-label="IronPulse home">IRON<i>/</i>PULSE</a>
+      <div className="landing-intro-copy">
+        <div className="lb">TRAIN WITH INTENT</div>
+        <h1 className="dp">Every rep<br /><em>starts here.</em></h1>
+        <p>{videoError ? 'Your training starts now.' : 'Strength is built one moment at a time.'}</p>
+      </div>
+      <div className="landing-intro-footer"><span>IRONPULSE GYM</span><i /><span>{videoError ? 'VIDEO UNAVAILABLE' : 'MOVE WITH PURPOSE'}</span></div>
+      <button className="landing-intro-skip" type="button" onClick={enterSite}>{videoError ? 'Enter site' : 'Skip intro'} <span aria-hidden="true">↗</span></button>
+    </section>
+  );
+}
+
 function TrainerCarouselView({ items, initialIndex }) {
   const [paused, setPaused] = useState(false);
   const [selectedIndex, setSelectedIndex] = useState(null);
@@ -117,11 +163,12 @@ function TrainerCarouselView({ items, initialIndex }) {
       <CircularCarousel
         items={items}
         initialIndex={initialIndex}
-        preset="cylinder"
+        preset="orbit"
+        tilt={0}
         intro="rise"
-        cardWidth={300}
+        cardWidth={290}
         aspectRatio={0.74}
-        gap={18}
+        gap={38}
         autoplay="drift"
         paused={paused}
         speed={7}
@@ -138,7 +185,7 @@ function TrainerCarouselView({ items, initialIndex }) {
         style={{ width: '100%', height: '100%' }}
         onItemClick={(_, index) => { setSelectedIndex(index); setPaused(true); }}
       />
-      {selectedTrainer && (
+      {selectedTrainer && createPortal(
         <div className="trainer-profile-backdrop" onClick={(event) => { if (event.target === event.currentTarget) closeProfile(); }}>
           <article className="trainer-profile-popout" role="dialog" aria-modal="true" aria-labelledby="trainer-popout-name">
             <div className="trainer-profile-popout-photo">
@@ -160,7 +207,7 @@ function TrainerCarouselView({ items, initialIndex }) {
             </div>
           </article>
         </div>
-      )}
+      , document.body)}
     </div>
   );
 }

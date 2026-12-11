@@ -26,8 +26,7 @@ export function trainerPageHtml({ trainers, classes, index, bookings, images, tr
   const carouselItems = escapeHtml(JSON.stringify(items));
 
   return `<div class="w trainer-page">
-    <div class="trainer-intro trainer-intro-centered"><div class="lb">Meet your coaching team</div><h2 class="dp">Meet your coaches.</h2><p class="mu">Select a coach to pause the carousel and explore their profile.</p></div>
-    <section class="trainer-showcase" aria-label="Trainer profiles"><div class="trainer-visual"><div id="trainer-carousel-root" data-trainer-items="${carouselItems}" data-initial-index="${safeIndex}" style="width:100%;height:100%;position:relative"><span class="trainer-carousel-fallback">Meet the IronPulse coaching team</span></div></div></section>
-    <div class="trainer-footnote trainer-footnote-centered"><span>${String(safeIndex + 1).padStart(2, '0')}</span><p>Drag to browse. Click any card to pause and view the trainer details.</p><span>${trainers.length} COACHES</span></div>
+    <div class="trainer-intro trainer-intro-centered"><h2 class="dp">Meet your coaches.</h2></div>
+    <section class="trainer-showcase" aria-label="Trainer profiles"><div class="trainer-visual"><div id="trainer-carousel-root" data-trainer-items="${carouselItems}" data-initial-index="${safeIndex}" style="width:100%;height:100%;position:relative"></div></div></section>
   </div>`;
 }
