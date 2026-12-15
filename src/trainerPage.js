@@ -15,7 +15,7 @@ export function trainerPageHtml({ trainers, classes, index, bookings, images, tr
     const photoId = trainerPhotos[entry[0]] || imageIds[trainerIndex % imageIds.length];
     return {
       src: images[photoId] || images[21],
-      alt: `${entry[0]}, ${entry[1]} trainer at IronPulse Gym`,
+      alt: `${entry[0]}, ${entry[1]} trainer at Kratos Gym`,
       title: entry[0],
       subtitle: entry[1],
       classes: classes.filter((item) => item[3] === trainerIndex).length,

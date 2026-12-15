@@ -13,7 +13,7 @@ const instantPlans = [
   ['Standard', 3, 4000, 5, 'Floor, group classes, locker'],
   ['Premium', 6, 7500, 10, 'All classes, diet plan, 2 PT a month'],
 ];
-const instantLanding = `${motivationTickerMarkup()}<header class="p"><div class="bar"><a href="#home" class="lg dp">Iron<i>/</i>Pulse</a><nav class="n"><a href="#plans">Plans</a><a href="#trainers">Trainers</a><a href="#programs">Programs</a><a href="#nutrition">Nutrition</a><a href="#schedule">Schedule</a></nav><a class="ch" href="#login">Log in</a><a class="b s" href="#signup">Sign up</a></div></header><main>${homePage({ plans: instantPlans, images: instantImages })}</main><footer>© 2026 IronPulse · 12 Fitness Avenue, Panvel · Mon to Sat, 5:30 AM to 10:30 PM</footer>`;
+const instantLanding = `${motivationTickerMarkup()}<header class="p"><div class="bar"><a href="#home" class="lg dp" aria-label="Kratos home"><span class="brand-mark brand-mark-nav" aria-hidden="true"></span></a><nav class="n"><a href="#plans">Plans</a><a href="#trainers">Trainers</a><details class="nav-programs"><summary>Programs</summary><div class="nav-programs-menu"><a href="#programs">Workouts</a><a href="#nutrition">Nutritions</a></div></details><a href="#schedule">Schedule</a></nav><a class="b s" href="#signup">Enroll</a></div></header><main>${homePage({ plans: instantPlans, images: instantImages })}</main><footer>© 2026 Kratos · 12 Fitness Avenue, Panvel · Mon to Sat, 5:30 AM to 10:30 PM · Developed by - Nidhi Dattatray Gawas</footer>`;
 
 function parseAppView(markup) {
   return parse(DOMPurify.sanitize(markup), {
@@ -88,8 +88,18 @@ function parseAppView(markup) {
   });
 }
 
+let landingIntroSeen = false;
+
 function LandingIntro() {
-  const [visible, setVisible] = useState(true);
+  const [visible, setVisible] = useState(() => {
+    if (landingIntroSeen) return false;
+    landingIntroSeen = true;
+    try {
+      if (sessionStorage.getItem('kratos-landing-intro-seen') === 'true') return false;
+      sessionStorage.setItem('kratos-landing-intro-seen', 'true');
+    } catch {}
+    return true;
+  });
   const [leaving, setLeaving] = useState(false);
   const [videoError, setVideoError] = useState(false);
   const timeoutRef = useRef(null);
@@ -100,6 +110,8 @@ function LandingIntro() {
 
   const enterSite = () => {
     if (leaving) return;
+    landingIntroSeen = true;
+    try { sessionStorage.setItem('kratos-landing-intro-seen', 'true'); } catch {}
     setLeaving(true);
     timeoutRef.current = setTimeout(() => {
       setVisible(false);
@@ -115,18 +127,18 @@ function LandingIntro() {
 
   if (!visible) return null;
   return (
-    <section className={`landing-intro${leaving ? ' is-flipping' : ''}`} aria-label="IronPulse introduction">
+    <section className={`landing-intro${leaving ? ' is-flipping' : ''}`} aria-label="Kratos introduction">
       <video className="landing-intro-video" autoPlay muted playsInline preload="auto" onTimeUpdate={stopAtIntroLength} onEnded={enterSite} onError={() => setVideoError(true)}>
         <source src="/videos/ironpulse-intro.mp4" type="video/mp4" />
       </video>
       <div className="landing-intro-shade" />
-      <a className="landing-intro-brand dp" href="#home" aria-label="IronPulse home">IRON<i>/</i>PULSE</a>
+      <a className="landing-intro-brand" href="#home" aria-label="Kratos home"><span className="brand-mark brand-mark-intro" aria-hidden="true" /></a>
       <div className="landing-intro-copy">
         <div className="lb">TRAIN WITH INTENT</div>
         <h1 className="dp">Every rep<br /><em>starts here.</em></h1>
         <p>{videoError ? 'Your training starts now.' : 'Strength is built one moment at a time.'}</p>
       </div>
-      <div className="landing-intro-footer"><span>IRONPULSE GYM</span><i /><span>{videoError ? 'VIDEO UNAVAILABLE' : 'MOVE WITH PURPOSE'}</span></div>
+      <div className="landing-intro-footer"><span>KRATOS GYM</span><i /><span>{videoError ? 'VIDEO UNAVAILABLE' : 'MOVE WITH PURPOSE'}</span></div>
       <button className="landing-intro-skip" type="button" onClick={enterSite}>{videoError ? 'Enter site' : 'Skip intro'} <span aria-hidden="true">↗</span></button>
     </section>
   );
@@ -190,7 +202,7 @@ function TrainerCarouselView({ items, initialIndex }) {
           <article className="trainer-profile-popout" role="dialog" aria-modal="true" aria-labelledby="trainer-popout-name">
             <div className="trainer-profile-popout-photo">
               <img src={selectedTrainer.src} alt={selectedTrainer.alt} />
-              <span>IRONPULSE COACH · {String(selectedIndex + 1).padStart(2, '0')} / {String(items.length).padStart(2, '0')}</span>
+              <span>KRATOS COACH · {String(selectedIndex + 1).padStart(2, '0')} / {String(items.length).padStart(2, '0')}</span>
             </div>
             <div className="trainer-profile-popout-content">
               <button className="trainer-profile-close" type="button" aria-label="Close trainer profile" onClick={closeProfile}>×</button>
@@ -202,7 +214,6 @@ function TrainerCarouselView({ items, initialIndex }) {
               <div className="trainer-popout-tags"><span>{selectedTrainer.subtitle.split(' & ')[0]}</span><span>Goal focused</span><span>All levels</span></div>
               <div className="trainer-popout-actions">
                 <button className="b" data-a={`book:${selectedTrainer.title}`}>{selectedTrainer.booked ? 'Session booked' : 'Book a session'}</button>
-                <button className="ch" type="button" onClick={closeProfile}>Resume carousel</button>
               </div>
             </div>
           </article>
@@ -216,7 +227,7 @@ class AppErrorBoundary extends Component {
   state = { failed: false };
 
   componentDidCatch(error, info) {
-    console.error('IronPulse page render failed:', error, info);
+    console.error('Kratos page render failed:', error, info);
   }
 
   static getDerivedStateFromError() {
@@ -228,7 +239,7 @@ class AppErrorBoundary extends Component {
     return (
       <main className="w">
         <section className="c" role="alert">
-          <div className="lb">IRONPULSE ERROR</div>
+          <div className="lb">KRATOS ERROR</div>
           <h1 className="dp">This page could not load.</h1>
           <p className="mu">Refresh the page to try again, or return to the home page.</p>
           <div className="row" style={{ justifyContent: 'flex-start', flexWrap: 'wrap' }}>
@@ -274,9 +285,9 @@ export default function App() {
       <div onClick={dispatch('click')} onInput={dispatch('input')} onChange={dispatch('change')} onSubmit={dispatch('submit')} onKeyDown={dispatch('keydown')}>
         <div id="app">
           {startupError ? (
-            <main className="w"><section className="c" role="alert"><div className="lb">STARTUP ERROR</div><h1 className="dp">IronPulse could not start.</h1><p className="mu">{String(startupError.message || 'Refresh this page and try again.')}</p><button className="b" onClick={() => window.location.reload()}>Try again</button></section></main>
+            <main className="w"><section className="c" role="alert"><div className="lb">STARTUP ERROR</div><h1 className="dp">Kratos could not start.</h1><p className="mu">{String(startupError.message || 'Refresh this page and try again.')}</p><button className="b" onClick={() => window.location.reload()}>Try again</button></section></main>
           ) : view ? parseAppView(view) : (
-            <main className="w startup-loading" role="status" aria-live="polite"><div className="lb">IRONPULSE</div><h1 className="dp">Loading your gym experience</h1><p className="mu">Connecting your training space…</p></main>
+            <main className="w startup-loading" role="status" aria-live="polite"><div className="lb">KRATOS</div><h1 className="dp">Loading your gym experience</h1><p className="mu">Connecting your training space…</p></main>
           )}
         </div>
         <div id="md">{modal ? parse(DOMPurify.sanitize(modal)) : null}</div>
